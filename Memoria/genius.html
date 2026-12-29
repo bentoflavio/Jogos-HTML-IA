@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Genius - Clássico Estrela</title>
+<style>
+  :root {
+    --bg-top: #1e293b;
+    --bg-bottom: #090d16;
+    --gold: #f59e0b;
+    --led-red: #ff2a2a;
+    --led-glow: rgba(255, 42, 42, 0.75);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at top, var(--bg-top) 0%, var(--bg-bottom) 100%);
+    color: #f8fafc;
+    height: 100dvh;
+    width: 100vw;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    touch-action: manipulation;
+  }
+
+  /* Cabeçalho Compacto */
+  header {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: rgba(0, 0, 0, 0.5);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    gap: 6px;
+    z-index: 20;
+    flex-wrap: wrap;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  select, button.btn-top {
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 8px;
+    padding: 6px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.12s ease, border-color 0.15s ease;
+  }
+
+  select:focus {
+    outline: none;
+    border-color: var(--gold);
+  }
+
+  button.btn-top:active {
+    transform: scale(0.94);
+  }
+
+  .record-pill {
+    background: rgba(245, 158, 11, 0.16);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: #fde68a;
+    padding: 5px 8px;
+    border-radius: 8px;
+    font-size: 11.5px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+
+  /* Barra Superior de Turno / Indicador */
+  .turn-banner {
+    width: 100%;
+    max-width: 420px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px 0 12px;
+  }
+
+  .mode-tag {
+    background: rgba(15, 23, 42, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    color: #93c5fd;
+    text-transform: uppercase;
+  }
+
+  /* Container do Disco Clássico Genius */
+  .console-wrapper {
+    flex: 1;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    overflow: hidden;
+  }
+
+  .genius-disc {
+    width: min(90vw, 56dvh, 400px);
+    height: min(90vw, 56dvh, 400px);
+    aspect-ratio: 1 / 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 30% 25%, #2a2d34 0%, #111317 65%, #07080a 100%);
+    padding: 3.5%;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      0 22px 45px rgba(0, 0, 0, 0.85),
+      0 0 0 4px #333842,
+      0 0 0 7px #15171c,
+      inset 0 3px 8px rgba(255, 255, 255, 0.22),
+      inset 0 -8px 16px rgba(0, 0, 0, 0.9);
+  }
+
+  /* SVG das 4 Lentes Coloridas */
+  .lenses-svg {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    overflow: visible;
+    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
+  }
+
+  .lens-pad {
+    cursor: pointer;
+    transition: filter 0.06s ease, transform 0.06s ease;
+    transform-origin: 200px 200px;
+    stroke: #090a0d;
+    stroke-width: 10;
+    stroke-linejoin: round;
+  }
+
+  .lens-pad.locked {
+    cursor: default;
+  }
+
+  /* Cores Apagadas */
+  #pad-green { fill: url(#grad-green-off); }
+  #pad-red { fill: url(#grad-red-off); }
+  #pad-yellow { fill: url(#grad-yellow-off); }
+  #pad-blue { fill: url(#grad-blue-off); }
+
+  /* Cores Acesas (Brilho Neon) */
+  #pad-green.lit {
+    fill: url(#grad-green-on);
+    filter: drop-shadow(0 0 18px rgba(74, 222, 128, 0.95));
+  }
+  #pad-red.lit {
+    fill: url(#grad-red-on);
+    filter: drop-shadow(0 0 18px rgba(248, 113, 113, 0.95));
+  }
+  #pad-yellow.lit {
+    fill: url(#grad-yellow-on);
+    filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.95));
+  }
+  #pad-blue.lit {
+    fill: url(#grad-blue-on);
+    filter: drop-shadow(0 0 18px rgba(96, 165, 250, 0.95));
+  }
+
+  /* Miolo Central Cromado / Preto */
+  .center-hub {
+    position: absolute;
+    width: 47%;
+    height: 47%;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #2d3139 0%, #14161b 70%, #090a0d 100%);
+    border: 5px solid #4b5262;
+    box-shadow:
+      0 8px 20px rgba(0, 0, 0, 0.9),
+      inset 0 2px 5px rgba(255, 255, 255, 0.25),
+      inset 0 -3px 8px rgba(0, 0, 0, 0.85);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9% 6% 8% 6%;
+    z-index: 10;
+  }
+
+  /* Logotipo Retrô GENIUS Estrela */
+  .brand-logo {
+    text-align: center;
+    line-height: 1;
+  }
+
+  .genius-title {
+    font-family: "Arial Black", Impact, sans-serif;
+    font-size: clamp(15px, 4.4vw, 22px);
+    font-weight: 900;
+    letter-spacing: 1px;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  .g-c1 { color: #4ade80; }
+  .g-c2 { color: #f87171; }
+  .g-c3 { color: #fde047; }
+  .g-c4 { color: #60a5fa; }
+  .g-c5 { color: #4ade80; }
+  .g-c6 { color: #f87171; }
+
+  .estrela-sub {
+    font-size: clamp(7px, 2vw, 9px);
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    color: #cbd5e1;
+    margin-top: 2px;
+    text-transform: uppercase;
+  }
+
+  /* Visor Digital LED de 2 Dígitos */
+  .led-bezel {
+    background: #07080a;
+    border: 2px solid #374151;
+    border-radius: 7px;
+    padding: 2px 10px;
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 54px;
+  }
+
+  .led-digits {
+    font-family: "Courier New", Courier, monospace;
+    font-size: clamp(18px, 5vw, 24px);
+    font-weight: 900;
+    color: var(--led-red);
+    text-shadow: 0 0 8px var(--led-glow), 0 0 14px var(--led-glow);
+    letter-spacing: 2px;
+  }
+
+  /* Botões Físicos Centrais */
+  .hub-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .hw-btn-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .hw-btn {
+    width: clamp(24px, 6.5vw, 30px);
+    height: clamp(24px, 6.5vw, 30px);
+    border-radius: 50%;
+    border: 2px solid #cbd5e1;
+    cursor: pointer;
+    box-shadow:
+      0 3px 6px rgba(0, 0, 0, 0.8),
+      inset 0 2px 3px rgba(255, 255, 255, 0.5);
+    transition: transform 0.1s ease, filter 0.15s ease;
+  }
+
+  .hw-btn:active:not(:disabled) {
+    transform: scale(0.9) translateY(1px);
+  }
+
+  .hw-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .hw-btn.start {
+    background: radial-gradient(circle at 35% 35%, #f87171, #b91c1c);
+    border-color: #fca5a5;
+  }
+
+  .hw-btn.repeat {
+    background: radial-gradient(circle at 35% 35%, #fde047, #b45309);
+    border-color: #fef08a;
+  }
+
+  .hw-label {
+    font-size: clamp(7px, 1.9vw, 8.5px);
+    font-weight: 800;
+    color: #cbd5e1;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  /* Indicador Luminoso de Status */
+  .status-led-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #334155;
+    border: 1px solid #64748b;
+    transition: background 0.2s, box-shadow 0.2s;
+  }
+
+  .status-led-dot.watch {
+    background: #ef4444;
+    box-shadow: 0 0 8px #ef4444;
+  }
+
+  .status-led-dot.play {
+    background: #22c55e;
+    box-shadow: 0 0 8px #22c55e;
+  }
+
+  /* Barra de Instruções */
+  .status-footer {
+    width: 100%;
+    padding: 10px 14px 16px 14px;
+    background: rgba(0, 0, 0, 0.52);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    text-align: center;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #fef08a;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Modal de Vitória / Fim de Jogo */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+
+  .modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-box {
+    background: #1e293b;
+    border: 2px solid var(--gold);
+    border-radius: 20px;
+    padding: 24px 20px;
+    max-width: 340px;
+    width: 100%;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.85);
+    animation: popModal 0.22s ease-out;
+  }
+
+  @keyframes popModal {
+    from { transform: scale(0.88); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .modal-icon {
+    font-size: 46px;
+    margin-bottom: 8px;
+  }
+
+  .modal-box h2 {
+    color: var(--gold);
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+
+  .modal-box p {
+    color: #e2e8f0;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 18px;
+  }
+
+  .modal-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    color: #0f172a;
+    border: none;
+    padding: 12px 18px;
+    font-size: 15px;
+    font-weight: 900;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 100%;
+  }
+
+  .btn-secondary {
+    background: #334155;
+    color: #f8fafc;
+    border: 1px solid #64748b;
+    padding: 11px 16px;
+    font-size: 14px;
+    font-weight: 800;
+    border-radius: 12px;
+    cursor: pointer;
+    width: 100%;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <select id="game-mode" aria-label="Modo de Jogo" onchange="onSettingsChange()">
+      <option value="1" selected>Jogo 1: Clássico</option>
+      <option value="2">Jogo 2: Você Inventa</option>
+      <option value="3">Jogo 3: 2 Jogadores</option>
+    </select>
+    <select id="goal-select" aria-label="Meta de Acertos" onchange="onSettingsChange()">
+      <option value="8">8 (Nível 1)</option>
+      <option value="14" selected>14 (Nível 2)</option>
+      <option value="20">20 (Nível 3)</option>
+      <option value="31">31 (Mestre)</option>
+      <option value="0">∞ Livre</option>
+    </select>
+  </div>
+  <div class="header-right">
+    <div class="record-pill">🏆 <span id="best-score">00</span></div>
+    <button class="btn-top" id="sound-btn" onclick="toggleSound()">🔊 Som</button>
+  </div>
+</header>
+
+<div class="turn-banner">
+  <span class="mode-tag" id="mode-indicator">Modo Clássico • Meta: 14</span>
+</div>
+
+<div class="console-wrapper">
+  <div class="genius-disc">
+    <!-- SVG das 4 Lentes em Quarto de Anel -->
+    <svg class="lenses-svg" viewBox="0 0 400 400">
+      <defs>
+        <!-- Gradientes Apagados -->
+        <radialGradient id="grad-green-off" cx="35%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#22c55e" />
+          <stop offset="65%" stop-color="#16a34a" />
+          <stop offset="100%" stop-color="#14532d" />
+        </radialGradient>
+        <radialGradient id="grad-red-off" cx="65%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#ef4444" />
+          <stop offset="65%" stop-color="#dc2626" />
+          <stop offset="100%" stop-color="#7f1d1d" />
+        </radialGradient>
+        <radialGradient id="grad-yellow-off" cx="35%" cy="65%" r="70%">
+          <stop offset="0%" stop-color="#eab308" />
+          <stop offset="65%" stop-color="#ca8a04" />
+          <stop offset="100%" stop-color="#713f12" />
+        </radialGradient>
+        <radialGradient id="grad-blue-off" cx="65%" cy="65%" r="70%">
+          <stop offset="0%" stop-color="#3b82f6" />
+          <stop offset="65%" stop-color="#1d4ed8" />
+          <stop offset="100%" stop-color="#1e3a8a" />
+        </radialGradient>
+
+        <!-- Gradientes Acesos (Neon Brilhante) -->
+        <radialGradient id="grad-green-on" cx="45%" cy="45%" r="65%">
+          <stop offset="0%" stop-color="#bbf7d0" />
+          <stop offset="45%" stop-color="#4ade80" />
+          <stop offset="100%" stop-color="#16a34a" />
+        </radialGradient>
+        <radialGradient id="grad-red-on" cx="55%" cy="45%" r="65%">
+          <stop offset="0%" stop-color="#fecaca" />
+          <stop offset="45%" stop-color="#f87171" />
+          <stop offset="100%" stop-color="#dc2626" />
+        </radialGradient>
+        <radialGradient id="grad-yellow-on" cx="45%" cy="55%" r="65%">
+          <stop offset="0%" stop-color="#fef9c3" />
+          <stop offset="45%" stop-color="#fde047" />
+          <stop offset="100%" stop-color="#eab308" />
+        </radialGradient>
+        <radialGradient id="grad-blue-on" cx="55%" cy="55%" r="65%">
+          <stop offset="0%" stop-color="#dbeafe" />
+          <stop offset="45%" stop-color="#60a5fa" />
+          <stop offset="100%" stop-color="#2563eb" />
+        </radialGradient>
+      </defs>
+
+      <!-- Superior Esquerdo: Verde (180° a 270°) -->
+      <path id="pad-green" class="lens-pad locked" data-color="green"
+            d="M 10,192 A 190,190 0 0,1 192,10 L 192,98 A 102,102 0 0,0 98,192 Z" />
+
+      <!-- Superior Direito: Vermelho (270° a 360°) -->
+      <path id="pad-red" class="lens-pad locked" data-color="red"
+            d="M 208,10 A 190,190 0 0,1 390,192 L 302,192 A 102,102 0 0,0 208,98 Z" />
+
+      <!-- Inferior Esquerdo: Amarelo (90° a 180°) -->
+      <path id="pad-yellow" class="lens-pad locked" data-color="yellow"
+            d="M 192,390 A 190,190 0 0,1 10,208 L 98,208 A 102,102 0 0,0 192,302 Z" />
+
+      <!-- Inferior Direito: Azul (0° a 90°) -->
+      <path id="pad-blue" class="lens-pad locked" data-color="blue"
+            d="M 390,208 A 190,190 0 0,1 208,390 L 208,302 A 102,102 0 0,0 302,208 Z" />
+    </svg>
+
+    <!-- Miolo Central Cromado / Preto -->
+    <div class="center-hub">
+      <div class="brand-logo">
+        <div class="genius-title">
+          <span class="g-c1">G</span><span class="g-c2">E</span><span class="g-c3">N</span><span class="g-c4">I</span><span class="g-c5">U</span><span class="g-c6">S</span>
+        </div>
+        <div class="estrela-sub">ESTRELA</div>
+      </div>
+
+      <div class="led-bezel">
+        <div class="led-digits" id="led-display">--</div>
+      </div>
+
+      <div class="hub-controls">
+        <div class="hw-btn-group">
+          <button class="hw-btn start" id="start-btn" onclick="startGame()" aria-label="Iniciar"></button>
+          <span class="hw-label">Iniciar</span>
+        </div>
+
+        <div class="status-led-dot" id="status-led" title="Indicador de Turno"></div>
+
+        <div class="hw-btn-group">
+          <button class="hw-btn repeat" id="repeat-btn" onclick="repeatSequence()" disabled aria-label="Repetir"></button>
+          <span class="hw-label">Repetir</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="status-footer" id="status-text">Toque em INICIAR para ligar o Genius!</div>
+
+<!-- Modal de Fim de Partida / Vitória -->
+<div class="modal-overlay" id="end-modal">
+  <div class="modal-box">
+    <div class="modal-icon" id="modal-icon">🏆</div>
+    <h2 id="modal-title">Parabéns!</h2>
+    <p id="modal-desc"></p>
+    <div class="modal-btns">
+      <button class="btn-primary" id="modal-continue-btn" style="display:none;" onclick="continueEndless()">Continuar no Modo Livre (∞)</button>
+      <button class="btn-primary" id="modal-restart-btn" onclick="startGame()">Jogar Novamente</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/**
+ * GENIUS DA ESTRELA (Simon Clássico)
+ * Frequências originais:
+ * - Verde (Top-Left): 329.63 Hz (E4)
+ * - Vermelho (Top-Right): 220.00 Hz (A3)
+ * - Amarelo (Bottom-Left): 277.18 Hz (C#4)
+ * - Azul (Bottom-Right): 164.81 Hz (E3)
+ */
+
+const COLORS = ['green', 'red', 'yellow', 'blue'];
+const TONE_FREQ = {
+  green: 329.63,
+  red: 220.00,
+  yellow: 277.18,
+  blue: 164.81
+};
+
+// Web Audio API
+let audioCtx = null;
+let soundEnabled = true;
+let activeOsc = null;
+let activeGain = null;
+
+function ensureAudioContext() {
+  if (!audioCtx) {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (AudioContextClass) {
+      audioCtx = new AudioContextClass();
+    }
+  }
+  if (audioCtx && audioCtx.state === 'suspended') {
+    audioCtx.resume();
+  }
+}
+
+function stopCurrentTone() {
+  if (activeOsc && activeGain && audioCtx) {
+    try {
+      const now = audioCtx.currentTime;
+      activeGain.gain.cancelScheduledValues(now);
+      activeGain.gain.setValueAtTime(activeGain.gain.value, now);
+      activeGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.03);
+      activeOsc.stop(now + 0.035);
+    } catch (e) {}
+  }
+  activeOsc = null;
+  activeGain = null;
+}
+
+// Inicia nota contínua enquanto o dedo pressiona (ou por tempo fixo se durationMs > 0)
+function playTone(color, durationMs = 0) {
+  if (!soundEnabled) return;
+  ensureAudioContext();
+  if (!audioCtx) return;
+
+  stopCurrentTone();
+
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = 'triangle';
+  osc.frequency.setValueAtTime(TONE_FREQ[color], now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.32, now + 0.015);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start(now);
+  activeOsc = osc;
+  activeGain = gain;
+
+  if (durationMs > 0) {
+    const endTime = now + durationMs / 1000;
+    gain.gain.setValueAtTime(0.32, endTime - 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
+    osc.stop(endTime + 0.01);
+  }
+}
+
+function playErrorSound() {
+  if (!soundEnabled) return;
+  ensureAudioContext();
+  if (!audioCtx) return;
+
+  stopCurrentTone();
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(110, now);
+  osc.frequency.linearRampToValueAtTime(92, now + 0.6);
+
+  gain.gain.setValueAtTime(0.001, now);
+  gain.gain.exponentialRampToValueAtTime(0.32, now + 0.02);
+  gain.gain.setValueAtTime(0.32, now + 0.52);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.62);
+
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start(now);
+  osc.stop(now + 0.63);
+}
+
+function playVictoryFanfare(callback) {
+  const notes = ['green', 'red', 'yellow', 'blue', 'green', 'blue'];
+  let idx = 0;
+
+  function step() {
+    if (idx >= notes.length) {
+      clearAllLights();
+      if (callback) callback();
+      return;
+    }
+    const c = notes[idx];
+    lightPad(c, true);
+    playTone(c, 110);
+    setTimeout(() => {
+      lightPad(c, false);
+      idx++;
+      setTimeout(step, 35);
+    }, 115);
+  }
+  step();
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  if (!soundEnabled) stopCurrentTone();
+  document.getElementById('sound-btn').textContent = soundEnabled ? '🔊 Som' : '🔇 Mudo';
+}
+
+// Estado do Jogo
+let gameMode = '1';         // '1' = Clássico, '2' = Você Inventa, '3' = 2 Jogadores
+let targetGoal = 14;        // 8, 14, 20, 31 ou 0 (Livre)
+let sequence = [];          // Sequência acumulada de cores
+let playerIndex = 0;        // Posição atual que o jogador está repetindo
+let phase = 'idle';         // 'idle' | 'playback' | 'repeat' | 'add' | 'gameover'
+let currentPlayer2P = 1;    // 1 ou 2 no Modo 3
+let bestScore = parseInt(localStorage.getItem('genius_estrela_best') || '0', 10);
+let timers = [];
+let activePointerPad = null;
+let minPressTimeout = null;
+
+function clearAllTimers() {
+  timers.forEach(t => clearTimeout(t));
+  timers = [];
+  clearTimeout(minPressTimeout);
+}
+
+function updateBestDisplay() {
+  document.getElementById('best-score').textContent = String(bestScore).padStart(2, '0');
+}
+
+function saveBestScore(score) {
+  if (score > bestScore) {
+    bestScore = score;
+    localStorage.setItem('genius_estrela_best', String(bestScore));
+    updateBestDisplay();
+  }
+}
+
+function setLedDisplay(text) {
+  document.getElementById('led-display').textContent = text;
+}
+
+function setStatus(msg) {
+  document.getElementById('status-text').textContent = msg;
+}
+
+function setStatusLed(state) {
+  const dot = document.getElementById('status-led');
+  dot.className = 'status-led-dot';
+  if (state === 'watch') dot.classList.add('watch');
+  else if (state === 'play') dot.classList.add('play');
+}
+
+function setPadsInteractive(enabled) {
+  COLORS.forEach(c => {
+    const pad = document.getElementById(`pad-${c}`);
+    pad.classList.toggle('locked', !enabled);
+  });
+}
+
+function lightPad(color, isOn) {
+  const pad = document.getElementById(`pad-${color}`);
+  if (pad) pad.classList.toggle('lit', isOn);
+}
+
+function clearAllLights() {
+  COLORS.forEach(c => lightPad(c, false));
+}
+
+function onSettingsChange() {
+  gameMode = document.getElementById('game-mode').value;
+  const goalEl = document.getElementById('goal-select');
+
+  if (gameMode === '3') {
+    goalEl.disabled = true;
+    document.getElementById('mode-indicator').textContent = '2 Jogadores • Duelo de Memória';
+  } else {
+    goalEl.disabled = false;
+    targetGoal = parseInt(goalEl.value, 10);
+    const modeLabel = gameMode === '1' ? 'Modo Clássico' : 'Você Inventa';
+    const goalLabel = targetGoal === 0 ? 'Livre (∞)' : `Meta: ${targetGoal}`;
+    document.getElementById('mode-indicator').textContent = `${modeLabel} • ${goalLabel}`;
+  }
+
+  // Se estiver no meio de uma partida, reinicia ao trocar o modo
+  if (phase !== 'idle') {
+    startGame();
+  }
+}
+
+function startGame() {
+  ensureAudioContext();
+  clearAllTimers();
+  stopCurrentTone();
+  clearAllLights();
+  document.getElementById('end-modal').classList.remove('active');
+
+  gameMode = document.getElementById('game-mode').value;
+  targetGoal = gameMode === '3' ? 0 : parseInt(document.getElementById('goal-select').value, 10);
+  onSettingsChange();
+
+  sequence = [];
+  playerIndex = 0;
+  currentPlayer2P = 1;
+  document.getElementById('repeat-btn').disabled = true;
+
+  if (gameMode === '1') {
+    // Jogo 1: CPU sorteia a 1ª cor e reproduz
+    setLedDisplay('01');
+    nextClassicRound();
+  } else if (gameMode === '2') {
+    // Jogo 2: Jogador inventa a 1ª cor
+    setLedDisplay('00');
+    phase = 'add';
+    setStatusLed('play');
+    setPadsInteractive(true);
+    setStatus('Sua vez! Toque em qualquer cor para criar o 1º passo.');
+  } else if (gameMode === '3') {
+    // Jogo 3: 2 Jogadores - Jogador 1 começa criando a 1ª cor
+    setLedDisplay('P1');
+    phase = 'add';
+    setStatusLed('play');
+    setPadsInteractive(true);
+    setStatus('Jogador 1: toque em 1 cor para iniciar a sequência.');
+  }
+}
+
+// =========================================================================
+// JOGO 1: CLÁSSICO (CPU GERA E ACELERA PROGRESSIVAMENTE)
+// =========================================================================
+function nextClassicRound() {
+  const nextColor = COLORS[Math.floor(Math.random() * COLORS.length)];
+  sequence.push(nextColor);
+  playerIndex = 0;
+  setLedDisplay(String(sequence.length).padStart(2, '0'));
+  playBackSequence();
+}
+
+function getSpeedForRound(roundLen) {
+  // Aceleração fiel ao Genius original:
+  // Rodadas 1-5: lento | 6-13: médio | 14+: rápido
+  if (roundLen <= 5) return { onMs: 440, gapMs: 160 };
+  if (roundLen <= 13) return { onMs: 310, gapMs: 115 };
+  return { onMs: 215, gapMs: 85 };
+}
+
+function playBackSequence() {
+  phase = 'playback';
+  setStatusLed('watch');
+  setPadsInteractive(false);
+  document.getElementById('repeat-btn').disabled = true;
+  setStatus('Observe a sequência...');
+
+  const { onMs, gapMs } = getSpeedForRound(sequence.length);
+  let delay = 420;
+
+  sequence.forEach((color, i) => {
+    const tOn = setTimeout(() => {
+      lightPad(color, true);
+      playTone(color, onMs);
+    }, delay);
+
+    const tOff = setTimeout(() => {
+      lightPad(color, false);
+      if (i === sequence.length - 1) {
+        phase = 'repeat';
+        playerIndex = 0;
+        setStatusLed('play');
+        setPadsInteractive(true);
+        document.getElementById('repeat-btn').disabled = false;
+        setStatus(`Sua vez! Repita ${sequence.length === 1 ? 'a cor' : `as ${sequence.length} cores`}.`);
+      }
+    }, delay + onMs);
+
+    timers.push(tOn, tOff);
+    delay += onMs + gapMs;
+  });
+}
+
+function repeatSequence() {
+  if (gameMode === '1' && phase === 'repeat') {
+    clearAllTimers();
+    stopCurrentTone();
+    clearAllLights();
+    playBackSequence();
+  }
+}
+
+// =========================================================================
+// INTERAÇÃO INSTANTÂNEA DE TOQUE NAS LENTES (POINTERDOWN / POINTERUP)
+// =========================================================================
+COLORS.forEach(color => {
+  const pad = document.getElementById(`pad-${color}`);
+
+  pad.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    if (phase !== 'repeat' && phase !== 'add') return;
+    if (activePointerPad !== null) return;
+
+    activePointerPad = color;
+    lightPad(color, true);
+    playTone(color, 0); // Toca enquanto o dedo pressiona
+
+    // Garante duração mínima limpa mesmo em toques ultra-rápidos
+    clearTimeout(minPressTimeout);
+    minPressTimeout = setTimeout(() => {
+      if (activePointerPad === null) {
+        lightPad(color, false);
+        stopCurrentTone();
+      }
+    }, 150);
+
+    handlePadPress(color);
+  });
+});
+
+window.addEventListener('pointerup', () => {
+  if (activePointerPad !== null) {
+    const releasedColor = activePointerPad;
+    activePointerPad = null;
+    setTimeout(() => {
+      if (phase !== 'playback' && phase !== 'gameover') {
+        lightPad(releasedColor, false);
+        stopCurrentTone();
+      }
+    }, 110);
+  }
+});
+
+window.addEventListener('pointercancel', () => {
+  if (activePointerPad !== null) {
+    const c = activePointerPad;
+    activePointerPad = null;
+    lightPad(c, false);
+    stopCurrentTone();
+  }
+});
+
+function handlePadPress(color) {
+  // MODO 1: CLÁSSICO
+  if (gameMode === '1' && phase === 'repeat') {
+    const expected = sequence[playerIndex];
+    if (color !== expected) {
+      triggerGameOver(sequence.length - 1);
+      return;
+    }
+
+    playerIndex++;
+    if (playerIndex === sequence.length) {
+      // Completou a rodada atual!
+      const completed = sequence.length;
+      saveBestScore(completed);
+      setPadsInteractive(false);
+      document.getElementById('repeat-btn').disabled = true;
+
+      if (targetGoal > 0 && completed >= targetGoal) {
+        triggerVictory(completed);
+        return;
+      }
+
+      phase = 'playback';
+      setStatusLed('watch');
+      setStatus('Muito bem! Próxima cor...');
+      const tNext = setTimeout(nextClassicRound, 650);
+      timers.push(tNext);
+    }
+    return;
+  }
+
+  // MODO 2: VOCÊ INVENTA
+  if (gameMode === '2') {
+    if (phase === 'repeat') {
+      const expected = sequence[playerIndex];
+      if (color !== expected) {
+        triggerGameOver(sequence.length - 1);
+        return;
+      }
+      playerIndex++;
+      if (playerIndex === sequence.length) {
+        phase = 'add';
+        setStatus(`Sequência repetida! Agora acrescente a ${sequence.length + 1}ª cor.`);
+      }
+      return;
+    }
+
+    if (phase === 'add') {
+      sequence.push(color);
+      const total = sequence.length;
+      setLedDisplay(String(total).padStart(2, '0'));
+      saveBestScore(total);
+
+      if (targetGoal > 0 && total >= targetGoal) {
+        setPadsInteractive(false);
+        triggerVictory(total);
+        return;
+      }
+
+      // Reinicia ciclo para o jogador repetir desde a 1ª até a nova cor
+      playerIndex = 0;
+      phase = 'repeat';
+      setStatus(`Agora repita as ${total} cores desde o início!`);
+      return;
+    }
+  }
+
+  // MODO 3: 2 JOGADORES
+  if (gameMode === '3') {
+    if (phase === 'repeat') {
+      const expected = sequence[playerIndex];
+      if (color !== expected) {
+        const winner = currentPlayer2P === 1 ? 2 : 1;
+        trigger2PGameOver(currentPlayer2P, winner, sequence.length);
+        return;
+      }
+      playerIndex++;
+      if (playerIndex === sequence.length) {
+        phase = 'add';
+        setStatus(`Jogador ${currentPlayer2P}: agora acrescente 1 nova cor!`);
+      }
+      return;
+    }
+
+    if (phase === 'add') {
+      sequence.push(color);
+      currentPlayer2P = currentPlayer2P === 1 ? 2 : 1;
+      playerIndex = 0;
+      phase = 'repeat';
+      setLedDisplay(`P${currentPlayer2P}`);
+      setStatus(`Jogador ${currentPlayer2P}: repita ${sequence.length === 1 ? '1 cor' : `as ${sequence.length} cores`} e acrescente +1!`);
+      return;
+    }
+  }
+}
+
+// =========================================================================
+// VITÓRIA E DERROTA
+// =========================================================================
+function triggerVictory(score) {
+  phase = 'gameover';
+  setStatusLed('play');
+  setLedDisplay('WN');
+  setStatus(`🏆 Incrível! Você atingiu a meta de ${score} acertos!`);
+
+  setTimeout(() => {
+    playVictoryFanfare(() => {
+      document.getElementById('modal-icon').textContent = '🏆';
+      document.getElementById('modal-title').textContent = 'Meta Alcançada!';
+      document.getElementById('modal-desc').innerHTML =
+        `Parabéns! Você dominou a sequência de <strong>${score} cores</strong>!<br><br>Seu recorde: <strong>${bestScore} acertos</strong>.`;
+      document.getElementById('modal-continue-btn').style.display = 'block';
+      document.getElementById('end-modal').classList.add('active');
+    });
+  }, 220);
+}
+
+function continueEndless() {
+  document.getElementById('end-modal').classList.remove('active');
+  document.getElementById('goal-select').value = '0';
+  targetGoal = 0;
+  onSettingsChange();
+
+  if (gameMode === '1') {
+    nextClassicRound();
+  } else if (gameMode === '2') {
+    playerIndex = 0;
+    phase = 'repeat';
+    setPadsInteractive(true);
+    setStatus(`Modo Livre! Repita as ${sequence.length} cores desde o início.`);
+  }
+}
+
+function triggerGameOver(score) {
+  phase = 'gameover';
+  setPadsInteractive(false);
+  setStatusLed('watch');
+  document.getElementById('repeat-btn').disabled = true;
+  setLedDisplay('ER');
+
+  // Acende a cor correta que deveria ter sido tocada enquanto toca o som de erro
+  const correctColor = sequence[playerIndex];
+  clearAllLights();
+  if (correctColor) lightPad(correctColor, true);
+  playErrorSound();
+
+  setStatus(`❌ Errou! A cor certa era ${translateColor(correctColor)}.`);
+
+  setTimeout(() => {
+    clearAllLights();
+    document.getElementById('modal-icon').textContent = score >= 10 ? '👏' : '🔊';
+    document.getElementById('modal-title').textContent = 'Fim de Jogo!';
+    document.getElementById('modal-desc').innerHTML =
+      `Você acertou <strong>${score} ${score === 1 ? 'passo' : 'passos'}</strong> na sequência.<br><br>Seu recorde: <strong>${bestScore} acertos</strong>.`;
+    document.getElementById('modal-continue-btn').style.display = 'none';
+    document.getElementById('end-modal').classList.add('active');
+  }, 850);
+}
+
+function trigger2PGameOver(loser, winner, seqLen) {
+  phase = 'gameover';
+  setPadsInteractive(false);
+  setStatusLed('watch');
+  setLedDisplay(`P${winner}`);
+
+  const correctColor = sequence[playerIndex];
+  clearAllLights();
+  if (correctColor) lightPad(correctColor, true);
+  playErrorSound();
+
+  setStatus(`❌ Jogador ${loser} errou! Vitória do Jogador ${winner}!`);
+
+  setTimeout(() => {
+    clearAllLights();
+    document.getElementById('modal-icon').textContent = '🏆';
+    document.getElementById('modal-title').textContent = `Jogador ${winner} Venceu!`;
+    document.getElementById('modal-desc').innerHTML =
+      `O <strong>Jogador ${loser}</strong> errou na sequência de <strong>${seqLen} ${seqLen === 1 ? 'cor' : 'cores'}</strong> (era ${translateColor(correctColor)}).`;
+    document.getElementById('modal-continue-btn').style.display = 'none';
+    document.getElementById('end-modal').classList.add('active');
+  }, 850);
+}
+
+function translateColor(c) {
+  const map = {
+    green: 'Verde',
+    red: 'Vermelho',
+    yellow: 'Amarelo',
+    blue: 'Azul'
+  };
+  return map[c] || '';
+}
+
+// Inicialização da tela
+updateBestDisplay();
+onSettingsChange();
+</script>
+</body>
+</html>
