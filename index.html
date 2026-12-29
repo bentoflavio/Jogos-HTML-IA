@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jogos HTML IA</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+
+    header p {
+      color: #94a3b8;
+      font-size: 1rem;
+    }
+
+    .categoria {
+      margin-bottom: 32px;
+    }
+
+    .categoria h2 {
+      font-size: 1.25rem;
+      color: #e2e8f0;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+    }
+
+    .grade {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      display: block;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 20px;
+      text-decoration: none;
+      color: #f8fafc;
+      transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .card:hover,
+    .card:focus {
+      transform: translateY(-3px);
+      border-color: #38bdf8;
+      background-color: #26354d;
+      outline: none;
+    }
+
+    .card .icone {
+      font-size: 1.8rem;
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .card .titulo {
+      font-size: 1.15rem;
+      font-weight: 600;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .card .descricao {
+      font-size: 0.85rem;
+      color: #94a3b8;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      font-size: 0.85rem;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Jogos HTML IA</h1>
+      <p>Escolha um jogo para começar</p>
+    </header>
+
+    <section class="categoria">
+      <h2>Cartas</h2>
+      <div class="grade">
+        <a class="card" href="Cartas/briscola.html">
+          <span class="icone">🃏</span>
+          <span class="titulo">Briscola</span>
+          <span class="descricao">Baralho espanhol</span>
+        </a>
+
+        <a class="card" href="Cartas/uno.html">
+          <span class="icone">🎴</span>
+          <span class="titulo">UNO</span>
+          <span class="descricao">Jogo de cartas clássico</span>
+        </a>
+      </div>
+    </section>
+
+    <!--
+      MODELO PARA ADICIONAR NOVA CATEGORIA (basta remover os sinais de comentário):
+      <section class="categoria">
+        <h2>Tabuleiro</h2>
+        <div class="grade">
+          <a class="card" href="Tabuleiro/domino.html">
+            <span class="icone">🁢</span>
+            <span class="titulo">Dominó</span>
+            <span class="descricao">Clássico de mesa</span>
+          </a>
+        </div>
+      </section>
+    -->
+
+    <footer>
+      Feito para jogar direto no navegador
+    </footer>
+  </div>
+</body>
+</html>
